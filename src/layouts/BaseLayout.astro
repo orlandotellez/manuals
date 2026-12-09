@@ -5,6 +5,7 @@ import '../styles/base.css';
 import '../styles/layout.css';
 import '../styles/search.css';
 import SiteHeader from '../components/SiteHeader.astro';
+import AppInstall from '../components/AppInstall.astro';
 import { getLibrarySize, getManuals } from '../lib/manuals';
 
 interface Props {
@@ -48,6 +49,12 @@ const website = {
     />
     <slot name="head" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#fbfcfd" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Manuales" />
     <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
 
     {
@@ -74,6 +81,11 @@ const website = {
               ? 'dark'
               : 'light';
         root.dataset.theme = theme;
+
+        var themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) {
+          themeColor.setAttribute('content', theme === 'dark' ? '#07090f' : '#fbfcfd');
+        }
       })();
     </script>
   </head>
@@ -106,5 +118,6 @@ const website = {
         </div>
       </div>
     </footer>
+    <AppInstall />
   </body>
 </html>

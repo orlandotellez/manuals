@@ -59,7 +59,7 @@ test('S10 every corner is square by design', () => {
   assert.ok(radii.length >= 6, `tokens de radio: ${radii.length}`);
   assert.deepEqual([...new Set(radii)], ['0'], 'algún token de radio no es 0');
 
-  for (const file of ['base', 'layout', 'docs', 'landing', 'search']) {
+  for (const file of ['base', 'layout', 'docs', 'landing', 'search', 'pwa']) {
     const css = read(`src/styles/${file}.css`);
 
     for (const match of css.matchAll(/border-radius:\s*([^;]+);/g)) {

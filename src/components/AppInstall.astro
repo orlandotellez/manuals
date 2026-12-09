@@ -1,0 +1,66 @@
+---
+/**
+ * The install affordance of the app: registers the service worker on every
+ * page and offers the browser's install action once the site qualifies as an
+ * installed application.
+ */
+import '../styles/pwa.css';
+---
+
+<button class="app-install" type="button" data-app-install hidden>
+  <svg
+    class="app-install__icon"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.7"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M12 3.5v11"></path>
+    <path d="m7.5 10.5 4.5 4.5 4.5-4.5"></path>
+    <path d="M4.5 17.5v1.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-1.5"></path>
+  </svg>
+  <span class="app-install__label">Instalar app</span>
+</button>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-app-install]');
+  const installed =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => undefined);
+    });
+  }
+
+  if (button && !installed) {
+    let deferred: Event & { prompt: () => Promise<void>; userChoice: Promise<unknown> } | null = null;
+
+    const hide = () => {
+      deferred = null;
+      button.hidden = true;
+    };
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferred = event as Event & { prompt: () => Promise<void>; userChoice: Promise<unknown> };
+      button.removeAttribute('hidden');
+    });
+
+    window.addEventListener('appinstalled', hide);
+
+    button.addEventListener('click', async () => {
+      if (!deferred) return;
+
+      const prompt = deferred;
+      hide();
+      await prompt.prompt();
+      await prompt.userChoice;
+    });
+  }
+</script>

@@ -1,0 +1,49 @@
+/*
+ * Install affordance styles.
+ *
+ * A single control pinned to the bottom-right corner: it only exists while the
+ * browser reports the app installable, so the page never carries a button that
+ * cannot do anything.
+ */
+
+.app-install {
+  position: fixed;
+  right: calc(var(--space-md) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--space-md) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-header);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-xs) var(--space-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text);
+  background-color: var(--surface-raised);
+  border: var(--hairline) solid var(--line-strong);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.app-install[hidden] {
+  display: none;
+}
+
+.app-install:hover {
+  color: var(--brand);
+  border-color: var(--brand);
+}
+
+.app-install:focus-visible {
+  outline: var(--hairline) solid var(--focus);
+  outline-offset: 2px;
+}
+
+.app-install__icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}

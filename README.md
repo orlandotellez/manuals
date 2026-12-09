@@ -61,7 +61,7 @@ alguno de los tests de interfaz no pasa.
 ```
 manuals/
 ├── src/
-│   ├── components/          Encabezado, buscador, tema, capítulos del manual, índice de página
+│   ├── components/          Encabezado, buscador, tema, capítulos del manual, índice de página, instalar app
 │   ├── content/manuals/     46 manuales en Markdown, sin frontmatter
 │   ├── layouts/             BaseLayout (chrome del sitio) y DocsLayout (las tres columnas)
 │   ├── lib/
@@ -70,10 +70,11 @@ manuals/
 │   │   ├── manuals-loader.mjs  Loader de contenido: un manual, N páginas
 │   │   └── manuals.ts       Une el registro con las páginas y valida que coincidan
 │   ├── pages/               /, /docs/, /docs/<manual>/, /docs/<manual>/<capítulo>/, 404
-│   └── styles/              tokens, base, layout, docs, landing, search
-├── public/                  Fuentes, favicon e imágenes de los manuales
+│   └── styles/              tokens, base, layout, docs, landing, search, pwa
+├── public/                  Fuentes, favicon, imágenes, manifest.json, sw.js e iconos de la app
 ├── scripts/check-links.mjs  Auditoría de enlaces y anclas sobre dist/
 ├── tests/docs-ui.test.mjs   Tests de interfaz sobre el sitio compilado
+├── tests/pwa.test.mjs       Tests de la app instalable sobre dist/
 └── docs/book/               Salida del sitio anterior en mdBook (histórico, sin uso)
 ```
 
@@ -110,8 +111,41 @@ columna de la izquierda es ese índice.
   (Simple Icons, CC0) y se pintan con `currentColor` mediante una máscara CSS, así que
   sirven igual en claro y oscuro.
 
+## Instalable como app (PWA)
+
+El sitio se instala como aplicación de escritorio o móvil y, una vez visitado, abre sin
+conexión.
+
+- **Chrome / Edge**: botón **Instalar app** en la esquina inferior derecha (aparece solo),
+  icono de instalar de la barra de direcciones, o menú → *Instalar Manuales*.
+- **Safari en iOS**: *Compartir* → *Añadir a pantalla de inicio*.
+
+Archivos que lo hacen posible: `public/manifest.json` (nombre, iconos, colores,
+`start_url` y `scope` en la raíz), `public/sw.js` (precarga la portada y sirve páginas con
+red primero, recursos con caché), `public/icons/` (192, 512, maskables y
+`apple-touch-icon`, dibujados con la geometría del favicon), `src/components/AppInstall.astro`
+(registra el worker y ofrece la instalación) y `src/styles/pwa.css`.
+
+Cosas que conviene saber antes de tocarlo:
+
+- El manifest es `manifest.json` y no `.webmanifest`: hay hosts estáticos que sirven la
+extensión desconocida como `application/octet-stream`, y más de un navegador rechaza un
+manifest que no llega como JSON.
+- Las páginas se piden a la red primero y los recursos con caché: un rebuild llega a una
+copia instalada en la siguiente visita con conexión, y la caché solo responde cuando la
+red falla. La constante `CACHE` de `sw.js` se sube solo si cambia la estrategia, no el
+contenido.
+- `theme_color` del manifest es el azul de la marca (`#1f5ed6`, el fondo del propio
+icono, así la pantalla de arranque se funde con él) y `background_color` el navy de S15.
+El `<meta name="theme-color">` lo reescribe el script que resuelve el tema antes del
+primer pintado, para que el chrome del navegador siga la misma elección que la página.
+- El botón de instalar es recto como el resto de la interfaz y arranca oculto: aparece
+solo cuando el navegador confirma que el sitio califica.
+
 ## Publicación
 
 Todavía no hay publicación configurada: el sitio se compila y se sirve en local. El
 `site` de `astro.config.mjs` toma `MANUALS_SITE_URL` del entorno cuando exista, para que
-las URL canónicas apunten al destino real el día que se despliegue.
+las URL canónicas apunten al destino real el día que se despliegue. La instalación como
+app necesita HTTPS (o `localhost`): un service worker no se registra sobre HTTP plano, y
+el `start_url` y el `scope` suponen que el sitio se sirve en la raíz del dominio.
