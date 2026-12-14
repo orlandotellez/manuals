@@ -35,8 +35,13 @@ const { manual, currentSlug, label = 'Capítulos del manual' } = Astro.props;
             class="docs-nav__chapter"
             href={chapterHref(manual.id, chapter.data.slug)}
             aria-current={chapter.data.slug === currentSlug ? 'page' : undefined}
+            data-chapter-order={chapter.data.order}
           >
-            {chapter.data.title}
+            <span class="docs-nav__chapter-title">{chapter.data.title}</span>
+            <span class="chapter-check">
+              <span class="chapter-check__mark" aria-hidden="true">✓</span>
+              <span class="sr-only">Completado</span>
+            </span>
           </a>
         </li>
       ))

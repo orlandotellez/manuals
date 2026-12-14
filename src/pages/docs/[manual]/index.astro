@@ -49,9 +49,17 @@ const { Content, headings } = await render(page);
       {
         manual.chapters.map((chapter) => (
           <li>
-            <a class="chapters__link" href={chapterHref(manual.id, chapter.data.slug)}>
+            <a
+              class="chapters__link"
+              href={chapterHref(manual.id, chapter.data.slug)}
+              data-chapter-order={chapter.data.order}
+            >
               <span class="chapters__number">{String(chapter.data.order).padStart(2, '0')}</span>
               <span class="chapters__name">{chapter.data.title}</span>
+              <span class="chapter-check">
+                <span class="chapter-check__mark" aria-hidden="true">✓</span>
+                <span class="sr-only">Completado</span>
+              </span>
             </a>
           </li>
         ))

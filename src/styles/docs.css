@@ -141,7 +141,10 @@
 }
 
 .docs-nav__chapter {
-  display: block;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
   padding-block: var(--space-3xs);
   padding-inline: var(--space-sm);
   margin-inline-start: calc(var(--hairline) * -1);
@@ -159,6 +162,28 @@
 .docs-nav__chapter:hover {
   border-inline-start-color: var(--line-strong);
   color: var(--text);
+}
+
+.docs-nav__chapter-title {
+  min-inline-size: 0;
+}
+
+.chapter-check {
+  display: none;
+  flex: none;
+  align-items: center;
+  color: var(--success);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1;
+}
+
+[data-complete='true'] .chapter-check {
+  display: inline-flex;
+}
+
+.docs-nav__chapter[data-complete='true'] {
+  color: var(--text-muted);
 }
 
 /* Where am I: the chapter being read is the only tinted row in the column, with
@@ -792,6 +817,19 @@
 
 .chapters__link:hover {
   color: var(--brand);
+}
+
+.chapters__link[data-complete='true'],
+.chapters__link[data-complete='true'] .chapters__number {
+  color: var(--success);
+}
+
+.chapters__link .chapter-check {
+  margin-inline-start: auto;
+}
+
+.chapters__link[data-complete='true'] .chapter-check {
+  display: inline-flex;
 }
 
 .chapters__number {

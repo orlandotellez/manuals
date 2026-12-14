@@ -46,7 +46,11 @@ const description = isChapter
     <meta data-pagefind-meta="manual[content]" content={manual.title} />
   </Fragment>
 
-  <div class="docs">
+  <div
+    class="docs"
+    data-manual={manual.id}
+    data-current-order={isChapter ? page.data.order : undefined}
+  >
     <aside class="docs__sidebar">
       <DocsNav manual={manual} currentSlug={isChapter ? slug : undefined} />
     </aside>
@@ -154,6 +158,38 @@ const description = isChapter
    */
 }
 <script>
+  import { PROGRESS_KEY, advanceProgress, isChapterCompleted, parseProgress } from '../lib/progress.mjs';
+
+  const root = document.querySelector<HTMLElement>('.docs[data-manual]');
+
+  if (root) {
+    const manualId = root.dataset.manual ?? '';
+    let progress: Record<string, number> = {};
+
+    try {
+      progress = parseProgress(window.localStorage.getItem(PROGRESS_KEY));
+    } catch {
+      progress = {};
+    }
+
+    const currentOrder = Number(root.dataset.currentOrder);
+    if (Number.isInteger(currentOrder) && currentOrder > 0) {
+      const next = advanceProgress(progress, manualId, currentOrder);
+      if (next !== progress) {
+        progress = next;
+        try {
+          window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+        } catch {}
+      }
+    }
+
+    for (const link of root.querySelectorAll<HTMLElement>('[data-chapter-order]')) {
+      if (isChapterCompleted(progress, manualId, Number(link.dataset.chapterOrder))) {
+        link.dataset.complete = 'true';
+      }
+    }
+  }
+
   const buttons = document.querySelectorAll<HTMLButtonElement>('.code-block__copy');
 
   for (const button of buttons) {
